@@ -1,0 +1,91 @@
+<!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>{{theme.css}}</style>
+<title>我的微信年度报告 ｜ 导入档案</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'self' data:; img-src data:; media-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+
+<body><button id="sound" aria-label="关闭音效" aria-pressed="true"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="on" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path class="off" d="m16 9 6 6m0-6-6 6"/></svg></button><main id="stage"><div id="set"><div id="head"><span id="who"></span><h1></h1><span id="when"></span></div>
+<svg id="rail" viewBox="0 0 400 117" preserveAspectRatio="none"><defs><linearGradient id="c"><stop stop-color="#383438"/><stop offset=".24" stop-color="#e1e1df"/><stop offset=".5" stop-color="#858383"/><stop offset=".7" stop-color="white"/><stop offset="1" stop-color="#383638"/></linearGradient></defs>
+<path d="M47 0v17M354 0v17M198 0v7" stroke="url(#c)" stroke-width="5" fill="none"/>
+<g id="rim" fill="none"></g></svg>
+<button id="pick"></button><button class="step" id="stepL" aria-label="左侧档案">‹</button><button class="step" id="stepR" aria-label="右侧档案">›</button></div>
+<section id="vault" inert><div id="folder"><div id="sheet"></div><div class="paper" id="flap"></div></div></section></main>
+<article id="book" hidden></article>
+<script type="application/json" id="records">{{report.template.json}}</script>
+<script type="application/json" id="digits">{{digits.json}}</script>
+
+<script>
+{{reader.js}}
+</script>
+
+
+<dialog id="builder" aria-labelledby="packTitle">
+<button id="packClose" type="button">返回 ×</button><small>PRIVATE ARCHIVE　/　01</small>
+<h2 id="packTitle">准备 AI 分析包</h2>
+<p>选两份 ZIP，下载一个包。用你信任的 AI 分析后，回到首页导入 report.json。</p>
+<form id="packForm" autocomplete="off"><fieldset id="inputsPack">
+<b>01　选择 Moect 导出的文件</b>
+<label>聊天记录 ZIP · 内含 CSV<input type="file" required id="chats" accept=".zip"></label>
+<label>我的朋友圈 ZIP · 内含 data.json<input type="file" required id="moments" accept=".zip"></label>
+<b>02　告诉我该怎么称呼你</b>
+<div class="row"><label>年份<input type="number" id="yr" min="2011" max="2099" value="2026" required></label><label>报告显示名<input id="display" maxlength="24" placeholder="例如 小满" required></label></div>
+<label>微信昵称 · 用来识别你的发言<input id="sender" required maxlength="80" placeholder="填写聊天 CSV 中自己的发送者名"></label>
+<details><summary>选填 · 屏蔽人物、话题、改名与摘录</summary>
+<label>不出现在报告中的人<input id="exclude" maxlength="600" placeholder="多个称呼用逗号分隔"></label>
+<label>不提及的事件或话题<textarea rows="2" maxlength="1000" id="omit"></textarea></label>
+<label>好友改名<input id="rename" maxlength="600" placeholder="原备注 → 新名字"></label>
+<label>原话处理<select id="preference"><option>保留好友称呼，隐去敏感信息后摘录</option><option>只做概述，不引用原话</option></select></label></details>
+<p class="warn">网页只在本机打包。包内有当年聊天原文、朋友圈文字、互动和身份信息，不含图片或视频。屏蔽与改名仅约束 AI 输出。请先移除不愿提交的资料，发送给云端 AI 会把数据交给该服务。</p>
+<label><input type="checkbox" required id="ack">我了解包内包含原文，将自行决定是否发送。</label>
+<button class="primary" id="makePack">生成 AI 分析包</button>
+</fieldset></form>
+<p role="status" id="pkgMsg"></p>
+<div id="donePack" hidden><a class="primary" id="savePack" download></a>
+<b>03　把这一个 ZIP 发给 AI</b>
+<textarea rows="4" readonly id="askAI">请用代码解压附件，先读《数据分析提示词.txt》，按包内模板分析全部可用记录，校验后提供可下载的 report.json。读不全请说明范围，不要估算或生成网站。</textarea>
+<button id="copyPack">复制指令</button><button id="toReport">返回导入报告 →</button></div>
+<button id="clearPack">清空本次选择</button>
+</dialog>
+<dialog id="privacy"  aria-labelledby="privacyTitle">
+<small id="privacyMark">PRIVATE ARCHIVE　/　隐私说明</small>
+<h2 id="privacyTitle">你的年度档案，只属于你。</h2>
+<p>两份 ZIP 在浏览器本地打包。你可以把生成的一个 ZIP 交给自己选择的 AI，再导回 report.json。本站不上传这些文件。</p>
+<p>默认仅本次阅读。你可以选择是否将报告保存在当前设备中，也可以设置密码加密保存。</p>
+<p>请妥善保管个人报告文件，避免在公共设备上保存。使用第三方 AI 分析聊天记录时，请另行了解该服务的隐私政策。</p>
+
+<button class="primary" id="accept">我知道了，进入档案馆</button>
+</dialog>
+<dialog id="passBox" aria-labelledby="passTitle">
+<form id="passForm" autocomplete="off">
+<small>PRIVATE ARCHIVE　/　本机加密</small>
+<h2 id="passTitle"></h2><p id="passTip"></p>
+<input type="password" id="pass" autocomplete="off" aria-label="档案密码" required maxlength="256" placeholder="输入密码">
+<input type="password" id="again" autocomplete="off" aria-label="重复密码" maxlength="256" placeholder="再次输入密码">
+<div id="passwordError" role="alert"></div>
+<button id="submitPass" class="primary" type="submit">确认</button>
+<button id="cancelPass" class="cancel" type="button">取消</button>
+</form></dialog>
+<button id="reset">我的档案</button>
+
+<dialog id="opts" aria-label="导入新报告"><button id="exitOpt">取消</button><h2>导入新报告</h2></dialog>
+<section id="entry">
+<div class="folder">
+<h2>开启你的年度档案</h2><button id="manage" aria-controls="library" aria-expanded="false">管理</button>
+<div id="library"  aria-label="本机档案"></div>
+<input type="file" id="upload" hidden accept=".json,application/json">
+<button id="packOpen">①　制作 AI 分析包　→</button><button id="imp">＋ 导入新报告</button><fieldset id="modes" autocomplete="off"><legend>导入新报告时</legend>
+<label><input type="radio" name="keep" id="once" value="once" checked autocomplete="off">仅本次阅读</label>
+<label><input type="radio" name="keep" id="plain" value="plain" autocomplete="off">保存至此设备</label>
+<label><input type="radio" name="keep" id="secure" value="secure" autocomplete="off">加密保存至此设备</label>
+</fieldset>
+<div id="retention"></div>
+<button id="selectFile">②　导入报告 JSON　↑</button>
+<button id="trial">先读一份虚构示例　→</button>
+
+</div>
+<div id="error" role="alert"></div>
+
+<button id="privacyLink">查看隐私说明</button>
+</section>
+<script>
+window.REPORT_PROMPT={{prompt.txt}};
+{{app.js}}
+</script></body></html>
